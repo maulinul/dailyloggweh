@@ -8,12 +8,12 @@
   <meta property="og:title" content="TaskFlow | Daily Tracker">
   <meta property="og:description" content="Daily task tracker premium dengan smart parser, kalender, kanban board, dan cloud sync.">
   <meta property="og:type" content="website">
-  <link rel="manifest" href="./manifest.webmanifest?v=20261210c">
+  <link rel="manifest" href="./manifest.webmanifest?v=20261210d">
   <link rel="preconnect" href="https://fonts.googleapis.com/">
   <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
-  <link rel="icon" href="./icon.svg?v=20261210c" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=20261210c">
+  <link rel="icon" href="./icon.svg?v=20261210d" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css?v=20261210d">
 </head>
 <body>
   <!-- Custom Cursor -->
@@ -187,13 +187,13 @@
 <!-- WEEKLY INSIGHT: grafik 7 hari + heatmap jam produktif -->
       <div class="glass weekly-insight open" id="weeklyInsight">
         <button class="wi-header" id="wiToggle">
-          <span data-i18n="wi.title">📈 Weekly Insight</span><span class="wi-caret">▾</span>
+          <span data-i18n="wi.title">Weekly Insight</span><span class="wi-caret" aria-hidden="true">▾</span>
         </button>
         <div class="wi-body" id="wiBody">
           <div class="wi-stats" id="wiStats"></div>
           <div class="wi-chart" id="wiChart"></div>
           <div class="wi-legend"><span class="wi-lg wi-lg-done"></span><span data-i18n="wi.legend.done">Selesai</span> <span class="wi-lg wi-lg-pending"></span><span data-i18n="wi.legend.pending">Tertunda</span></div>
-          <div class="wi-heat-label" data-i18n="wi.heatLabel">⏰ Jam produktif (30 hari terakhir)</div>
+          <div class="wi-heat-label" data-i18n="wi.heatLabel">Jam produktif (30 hari terakhir)</div>
           <div class="wi-heatmap" id="wiHeatmap"></div>
         </div>
       </div>
@@ -325,14 +325,16 @@
         <div class="calendar-left">
           <div class="calendar-header">
             <div class="calendar-nav">
-              <button class="cal-nav-btn" id="prevYear">«</button>
-              <button class="cal-nav-btn" id="prevMonth">‹</button>
-              <button class="cal-nav-btn" id="backToToday" title="Hari Ini" data-i18n-title="title.today">📍</button>
+              <button class="cal-nav-btn" id="prevYear" aria-label="Tahun sebelumnya" data-i18n-aria="cal.prevYear">«</button>
+              <button class="cal-nav-btn" id="prevMonth" aria-label="Bulan sebelumnya" data-i18n-aria="cal.prevMonth">‹</button>
             </div>
-            <div class="calendar-title" id="calendarTitle">Juni 2026</div>
+            <div class="calendar-heading">
+              <div class="calendar-title" id="calendarTitle">Juni 2026</div>
+              <button class="cal-nav-btn" id="backToToday" data-i18n="title.today">Hari Ini</button>
+            </div>
             <div class="calendar-nav">
-              <button class="cal-nav-btn" id="nextMonth">›</button>
-              <button class="cal-nav-btn" id="nextYear">»</button>
+              <button class="cal-nav-btn" id="nextMonth" aria-label="Bulan berikutnya" data-i18n-aria="cal.nextMonth">›</button>
+              <button class="cal-nav-btn" id="nextYear" aria-label="Tahun berikutnya" data-i18n-aria="cal.nextYear">»</button>
             </div>
           </div>
           <div class="calendar-grid" id="calendarGrid"></div>
@@ -354,18 +356,18 @@
           <span class="search-icon">🔍</span>
           <input type="text" class="search-input" id="searchInput" placeholder="Cari tugas lama..." data-i18n-ph="ph.search">
         </div>
-        <button class="filter-sheet-btn" id="filterSheetBtn" data-i18n="filter.sheetBtn">⚙️ Filter &amp; Urutkan</button>
+        <button class="filter-sheet-btn" id="filterSheetBtn" data-i18n="filter.sheetBtn">Filter &amp; Urutkan</button>
         <div class="filter-block" id="filterBlock">
-          <div class="filter-sheet-head"><span data-i18n="filter.sheetBtn">⚙️ Filter &amp; Urutkan</span><button class="day-detail-close" id="filterSheetClose">×</button></div>
+          <div class="filter-sheet-head"><span data-i18n="filter.sheetBtn">Filter &amp; Urutkan</span><button class="day-detail-close" id="filterSheetClose" aria-label="Tutup filter" data-i18n-aria="filter.close">×</button></div>
           <div class="filters" id="statusFilters">
-            <div class="filter-chip active" data-filter="all" data-i18n="filter.all">Semua</div>
-            <div class="filter-chip" data-filter="pending" data-i18n="filter.pending">Pending</div>
-            <div class="filter-chip" data-filter="ongoing" data-i18n="filter.ongoing">On Going</div>
-            <div class="filter-chip" data-filter="done" data-i18n="filter.done">Selesai</div>
-            <div class="filter-chip" data-filter="abandoned" data-i18n="filter.abandoned">Abandoned</div>
+            <button type="button" class="filter-chip active" aria-pressed="true" data-filter="all" data-i18n="filter.all">Semua</button>
+            <button type="button" class="filter-chip" aria-pressed="false" data-filter="pending" data-i18n="filter.pending">Pending</button>
+            <button type="button" class="filter-chip" aria-pressed="false" data-filter="ongoing" data-i18n="filter.ongoing">On Going</button>
+            <button type="button" class="filter-chip" aria-pressed="false" data-filter="done" data-i18n="filter.done">Selesai</button>
+            <button type="button" class="filter-chip" aria-pressed="false" data-filter="abandoned" data-i18n="filter.abandoned">Abandoned</button>
           </div>
           <div class="filter-row">
-            <span style="font-size:0.72rem;color:var(--text-dim);" data-i18n="filter.priorityLabel">Prioritas:</span>
+            <label for="priorityFilterSelect" data-i18n="filter.priorityLabel">Prioritas:</label>
             <select class="filter-select" id="priorityFilterSelect">
               <option value="all" data-i18n="filter.all">Semua</option>
               <option value="super_high" data-i18n="opt.super_high">💥 Super High</option>
@@ -374,11 +376,13 @@
               <option value="low" data-i18n="opt.low">🌿 Low</option>
             </select>
           </div>
-          <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:0.25rem;" data-i18n="filter.sortLabel">Urutkan (pilih satu atau lebih):</div>
-          <div class="sort-controls" id="sortControls">
-            <div class="sort-chip" data-sort="date" data-i18n="sort.date">📅 Tanggal</div>
-            <div class="sort-chip" data-sort="priority" data-i18n="sort.priority">🔥 Prioritas</div>
-            <div class="sort-chip" data-sort="status" data-i18n="sort.status">✅ Status</div>
+          <div class="filter-row">
+            <span id="sortLabel" data-i18n="filter.sortLabel">Urutkan (pilih satu atau lebih):</span>
+            <div class="sort-controls" id="sortControls" role="group" aria-labelledby="sortLabel">
+              <button type="button" class="sort-chip" aria-pressed="false" data-sort="date" data-i18n="sort.date">Tanggal</button>
+              <button type="button" class="sort-chip" aria-pressed="false" data-sort="priority" data-i18n="sort.priority">Prioritas</button>
+              <button type="button" class="sort-chip" aria-pressed="false" data-sort="status" data-i18n="sort.status">Status</button>
+            </div>
           </div>
         </div>
         <div class="data-actions" style="margin-bottom:0.4rem;">
@@ -510,7 +514,7 @@
     <button class="btn" style="width:100%; margin-top:0.5rem; background:rgba(255,77,109,0.2); color:var(--neon-coral);" id="clearData" data-i18n="set.clear">Hapus Semua Data</button>
   </div>
 
-  <script src="./app.js?v=20261210c"></script>
+  <script src="./app.js?v=20261210d"></script>
 
   <!-- Bottom Navigation (mobile) -->
   <div class="sheet-backdrop" id="sheetBackdrop"></div>
