@@ -1,5 +1,5 @@
 // State & Config
-const APP_VERSION = '20261210c';
+const APP_VERSION = '20261210e';
 
 // ===== I18N: dukungan dwibahasa (Indonesia / English) =====
 // currentLang menentukan bahasa aktif. t(key, vars) mengambil teks dari kamus,
@@ -58,10 +58,10 @@ const I18N = {
     'pe.reset': '🔄 Reset Default',
     'title.pe.reset': 'Reset ke Default',
     // Left column
-    'wi.title': '📈 Weekly Insight',
+    'wi.title': 'Weekly Insight',
     'wi.legend.done': 'Selesai',
     'wi.legend.pending': 'Tertunda',
-    'wi.heatLabel': '⏰ Jam produktif (30 hari terakhir)',
+    'wi.heatLabel': 'Jam produktif (30 hari terakhir)',
     'wi.stat.done7': 'Selesai 7 hari',
     'wi.stat.pending': 'Tertunda',
     'wi.stat.streak': 'Streak',
@@ -97,11 +97,16 @@ const I18N = {
     'hint.format': '💡 <strong>Format:</strong> <code style="background:rgba(176,38,255,0.15); padding:1px 6px; border-radius:4px; color:var(--neon-purple);">Tugas | tanggal | status | waktu | prioritas</code><br>\n            <span style="margin-left:1.2rem;">📅 <em>hari ini, besok, lusa, 3 hari lagi, seminggu, sebulan, 2 bulan…</em> | 🏷️ <em>selesai/done, OGG, PND</em> | 🕐 <em>jam 19, 19.00, jam 8 pagi, jam 12 pm</em> | ⚡ <em>high, medium, low, superh</em></span><br>\n            <span style="margin-left:1.2rem;">📝 Contoh: <code style="background:rgba(255,255,255,0.05); padding:1px 5px; border-radius:3px;">Beli susu | besok | OGG | jam 8 | high</code> atau cukup: <code style="background:rgba(255,255,255,0.05); padding:1px 5px; border-radius:3px;">Beli susu</code> (default hari ini)</span>',
     'tf.title': '🎯 Today Focus',
     'title.today': 'Hari Ini',
+    'cal.prevYear': 'Tahun sebelumnya',
+    'cal.prevMonth': 'Bulan sebelumnya',
+    'cal.nextMonth': 'Bulan berikutnya',
+    'cal.nextYear': 'Tahun berikutnya',
     'dayDetail.pick': '📅 Pilih tanggal',
     'empty.dayDetail': '✨ Tidak ada tugas di hari ini',
     // Right column
     'ph.search': 'Cari tugas lama...',
-    'filter.sheetBtn': '⚙️ Filter & Urutkan',
+    'filter.sheetBtn': 'Filter & Urutkan',
+    'filter.close': 'Tutup filter',
     'filter.all': 'Semua',
     'filter.pending': 'Pending',
     'filter.abandoned': 'Abandoned',
@@ -109,9 +114,9 @@ const I18N = {
     'filter.done': 'Selesai',
     'filter.priorityLabel': 'Prioritas:',
     'filter.sortLabel': 'Urutkan (pilih satu atau lebih):',
-    'sort.date': '📅 Tanggal',
-    'sort.priority': '🔥 Prioritas',
-    'sort.status': '✅ Status',
+    'sort.date': 'Tanggal',
+    'sort.priority': 'Prioritas',
+    'sort.status': 'Status',
     'data.exportJson': '📦 Export JSON',
     'data.exportCsv': '📊 Export CSV',
     'data.import': '📥 Import',
@@ -333,10 +338,10 @@ const I18N = {
     'pe.cat.desc': 'Optional keywords to auto-detect a category from the task name. Leave keywords empty if you only want to add a category option without automatic detection.',
     'pe.reset': '🔄 Reset Default',
     'title.pe.reset': 'Reset to Default',
-    'wi.title': '📈 Weekly Insight',
+    'wi.title': 'Weekly Insight',
     'wi.legend.done': 'Done',
     'wi.legend.pending': 'Pending',
-    'wi.heatLabel': '⏰ Productive hours (last 30 days)',
+    'wi.heatLabel': 'Productive hours (last 30 days)',
     'wi.stat.done7': 'Done in 7 days',
     'wi.stat.pending': 'Pending',
     'wi.stat.streak': 'Streak',
@@ -371,10 +376,15 @@ const I18N = {
     'hint.format': '💡 <strong>Format:</strong> <code style="background:rgba(176,38,255,0.15); padding:1px 6px; border-radius:4px; color:var(--neon-purple);">Task | date | status | time | priority</code><br>\n            <span style="margin-left:1.2rem;">📅 <em>hari ini, besok, lusa, seminggu, sebulan… (Indonesian keywords)</em> | 🏷️ <em>done/selesai, OGG, PND</em> | 🕐 <em>jam 19, 19.00, jam 8 pagi, jam 12 pm</em> | ⚡ <em>high, medium, low, superh</em></span><br>\n            <span style="margin-left:1.2rem;">📝 Example: <code style="background:rgba(255,255,255,0.05); padding:1px 5px; border-radius:3px;">Buy milk | besok | OGG | jam 8 | high</code> or just: <code style="background:rgba(255,255,255,0.05); padding:1px 5px; border-radius:3px;">Buy milk</code> (defaults to today)</span>',
     'tf.title': '🎯 Today Focus',
     'title.today': 'Today',
+    'cal.prevYear': 'Previous year',
+    'cal.prevMonth': 'Previous month',
+    'cal.nextMonth': 'Next month',
+    'cal.nextYear': 'Next year',
     'dayDetail.pick': '📅 Pick a date',
     'empty.dayDetail': '✨ No tasks on this day',
     'ph.search': 'Search old tasks...',
-    'filter.sheetBtn': '⚙️ Filter & Sort',
+    'filter.sheetBtn': 'Filter & Sort',
+    'filter.close': 'Close filters',
     'filter.all': 'All',
     'filter.pending': 'Pending',
     'filter.abandoned': 'Abandoned',
@@ -382,9 +392,9 @@ const I18N = {
     'filter.done': 'Done',
     'filter.priorityLabel': 'Priority:',
     'filter.sortLabel': 'Sort (pick one or more):',
-    'sort.date': '📅 Date',
-    'sort.priority': '🔥 Priority',
-    'sort.status': '✅ Status',
+    'sort.date': 'Date',
+    'sort.priority': 'Priority',
+    'sort.status': 'Status',
     'data.exportJson': '📦 Export JSON',
     'data.exportCsv': '📊 Export CSV',
     'data.import': '📥 Import',
@@ -3413,10 +3423,13 @@ function initButtonListeners() {
   });
 
   // Status filters
-  document.querySelectorAll('#statusFilters .filter-chip').forEach(f => {
+  const statusChips = document.querySelectorAll('#statusFilters .filter-chip');
+  statusChips.forEach(f => {
     f.addEventListener('click', () => {
-      document.querySelectorAll('#statusFilters .filter-chip').forEach(x => x.classList.remove('active'));
-      f.classList.add('active');
+      statusChips.forEach(chip => {
+        chip.classList.toggle('active', chip === f);
+        chip.setAttribute('aria-pressed', String(chip === f));
+      });
       currentFilter = f.dataset.filter;
       withViewTransition(renderCurrentView);
     });
@@ -3442,6 +3455,7 @@ function initButtonListeners() {
           currentSortFields.push(field);
           chip.classList.add('active');
         }
+        chip.setAttribute('aria-pressed', String(chip.classList.contains('active')));
         withViewTransition(renderCurrentView);
       });
     });

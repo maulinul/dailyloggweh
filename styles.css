@@ -213,9 +213,10 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 
 /* Layout 3 Kolom */
 .app-grid {
+  --panel-gap: 1rem;
   display: grid;
   grid-template-columns: 280px 1fr 400px;
-  gap: 1.5rem;
+  gap: var(--panel-gap);
   min-height: 100vh;
   padding: 1.5rem;
   max-width: 1920px;
@@ -225,14 +226,13 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 .column {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--panel-gap);
   overflow: visible;
 }
 .col-right { overflow: hidden; max-height: 100vh; }
 .col-left {
   overflow-y: auto;
   max-height: 100vh;
-  gap: 0.85rem;                 /* lebih rapat antar kartu */
   scrollbar-width: thin;         /* Firefox */
   scrollbar-color: transparent transparent;
   transition: scrollbar-color 0.3s;
@@ -433,6 +433,7 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
   flex: 0 0 340px;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
 }
 .calendar-header {
   display: flex; justify-content: space-between; align-items: center;
@@ -442,6 +443,7 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 .calendar-nav {
   display: flex; gap: 0.5rem; align-items: center;
 }
+.calendar-heading { display: grid; justify-items: center; gap: 0.25rem; min-width: 0; }
 .cal-nav-btn {
   background: var(--surface-3); border: 1px solid var(--border);
   color: var(--text); width: 36px; height: 36px; border-radius: 10px;
@@ -449,8 +451,9 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
   cursor: pointer; transition: all 0.3s; font-size: 1.1rem;
 }
 .cal-nav-btn:hover { background: var(--neon-purple); border-color: var(--neon-purple); transform: scale(1.1); }
+#backToToday { width: auto; height: auto; min-height: 28px; padding: 0.2rem 0.5rem; font-size: 0.875rem; }
 .calendar-title {
-  font-size: 1.3rem; font-weight: 700;
+  font-size: 1.3rem; font-weight: 700; text-align: center;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -719,19 +722,21 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 }
 .task-item.overdue { border-color: rgba(255,77,109,0.45); }
 .kanban-card.overdue { border-color: rgba(255,77,109,0.45); }
-.sort-controls { display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.4rem; }
+.sort-controls { display:flex; flex-wrap:wrap; gap:0.35rem; }
 .sort-chip {
   background:var(--surface-3); border:1px solid var(--border); border-radius:20px;
-  padding:0.25rem 0.7rem; font-size:0.7rem; cursor:pointer; transition:all 0.3s;
+  padding:0.25rem 0.6rem; cursor:pointer; transition:all 0.3s;
   display:inline-flex; align-items:center; gap:3px;
 }
 .sort-chip:hover { transform:translateY(-1px); }
 .sort-chip.active { background: var(--surface-5); border-color: var(--neon-blue); color:var(--text); box-shadow:0 3px 10px rgba(79,172,254,0.3); }
-.filter-row { display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap; margin-bottom:0.4rem; }
+.filter-block { display: grid; gap: 0.35rem; font-size: 0.875rem; }
+.filter-row { display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap; color:var(--text-dim); }
+.filter-chip, .sort-chip, .filter-select { font: inherit; color: var(--text); }
 .filter-select {
   background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border); border-radius: 8px;
-  padding: 0.3rem 0.6rem; color: var(--text); font-size: 0.75rem; font-family: var(--font);
+  padding: 0.25rem 0.5rem;
   cursor: pointer; transition: all 0.3s; outline:none;
 }
 .filter-select:hover { background: var(--glass-hover); border-color: var(--neon-purple); }
@@ -858,10 +863,10 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 .search-input::placeholder, .task-input::placeholder { color: var(--text-dim); opacity: 1; }
 .search-input:focus { outline: none; border-color: var(--neon-purple); }
 .search-icon { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: var(--text-dim); }
-.filters { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.filters { display: flex; gap: 0.35rem; flex-wrap: wrap; }
 .filter-chip {
   background: var(--surface-3); border: 1px solid var(--border); border-radius: 20px;
-  padding: 0.3rem 0.8rem; font-size: 0.75rem; cursor: pointer; transition: all 0.3s;
+  padding: 0.25rem 0.6rem; cursor: pointer; transition: all 0.3s;
 }
 .filter-chip:hover { transform: translateY(-2px); }
 .filter-chip.active { background: var(--surface-5); border-color: var(--neon-purple); color: var(--text); box-shadow: 0 4px 12px rgba(var(--accent-rgb),0.3); }
@@ -1502,7 +1507,6 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 .form-details.open { display: block; animation: fadeUp 0.3s ease; }
 
 /* ===== Today Focus: 3 tugas terpenting + timeline jam ===== */
-.today-focus { margin-top: 1rem; }
 .tf-header { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
 .tf-title { font-weight: 700; font-size: 0.95rem; letter-spacing: 0.02em; }
 .tf-meta { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; font-size: 0.72rem; color: var(--text-dim); }
@@ -1593,8 +1597,8 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 
 @media (max-width: 768px) {
   body { padding-bottom: 84px; } /* ruang untuk bottom nav */
-  .app-grid { padding: 0.75rem; gap: 0.85rem; width: 100%; min-height: auto; align-content: start; grid-auto-rows: max-content; overflow-x: clip; }
-  .column { gap: 0.85rem; min-width: 0; }
+  .app-grid { --panel-gap: 0.875rem; padding: 0.75rem; width: 100%; min-height: auto; align-content: start; grid-auto-rows: max-content; overflow-x: clip; }
+  .column { min-width: 0; }
   .col-center { order: 1; }
   .col-left { order: 2; }
   .col-right { order: 3; }
@@ -1617,14 +1621,18 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
     height: auto;
     overflow: visible;
   }
-  .calendar-left { flex: 1 1 auto; width: 100%; min-width: 0; }
-  .calendar-grid { gap: 0.25rem; }
+  .calendar-left { flex: 1 1 auto; width: 100%; min-width: 0; overflow: visible; }
+  .calendar-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
   .calendar-header { gap: 0.35rem; }
   .calendar-nav { gap: 0.2rem; }
-  .cal-nav-btn { width: 32px; height: 32px; }
-  .calendar-title { font-size: 1rem; text-align: center; }
-  .cal-day { min-height: 48px; padding: 0.35rem; border-radius: 8px; }
-  .cal-day-header { padding: 0.25rem 0; font-size: 0.62rem; }
+  .cal-nav-btn { width: 36px; height: 36px; }
+  #backToToday { min-height: 36px; }
+  .calendar-title { font-size: 1.125rem; background: none; -webkit-text-fill-color: var(--text); }
+  .cal-day { min-height: 48px; padding: 0.25rem 0.125rem; border-radius: 8px; align-items: center; }
+  .cal-day-header { padding: 0.25rem 0; font-size: 0.8125rem; letter-spacing: 0; }
+  .day-number,
+  .cal-day.today .day-number { font-size: 1rem; }
+  .cal-day.today .day-number { width: 24px; height: 24px; color: var(--text); background: var(--accent-soft); }
   .day-detail-panel { width: 100%; min-height: 180px; overflow: visible; }
 
   .task-actions { opacity: 1; transform: none; }
@@ -1675,23 +1683,30 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
     display: block; width: 100%; margin-bottom: 0.6rem;
     padding: 0.55rem; border-radius: 10px;
     background: var(--surface-3); border: 1px solid var(--border);
-    color: var(--text); font-family: var(--font); font-size: 0.8rem; cursor: pointer;
+    color: var(--text); font-family: var(--font); font-size: 0.9375rem; cursor: pointer;
   }
   .filter-block { display: none; }
+  /* Panel filter tetap menempel ke viewport saat dibuka. */
+  body.filter-sheet-open .app-grid { z-index: auto; overflow: visible; }
+  body.filter-sheet-open .col-right > .glass:first-child {
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    animation: none; transform: none; transition: none;
+  }
   body.filter-sheet-open .filter-block {
-    display: block;
+    display: grid;
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 1600;
     background: var(--bg); border-top: 1px solid var(--border);
     border-radius: 20px 20px 0 0;
-    padding: 1rem 1rem calc(1.2rem + env(safe-area-inset-bottom));
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
     max-height: 70vh; overflow-y: auto;
     box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5);
     animation: sheetUp 0.28s cubic-bezier(0.4, 0, 0.2, 1);
   }
   body.filter-sheet-open .filter-sheet-head {
     display: flex; justify-content: space-between; align-items: center;
-    font-weight: 700; font-size: 0.9rem; margin-bottom: 0.8rem;
+    font-weight: 700; font-size: 1rem;
   }
+  .filter-chip, .sort-chip, .filter-select { min-height: 36px; }
   body.filter-sheet-open .sheet-backdrop {
     display: block; position: fixed; inset: 0;
     background: rgba(0, 0, 0, 0.5); z-index: 1550;
@@ -1745,6 +1760,14 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 .wi-heat-label { font-size: 0.62rem; color: var(--text-dim); margin-bottom: 0.3rem; }
 .wi-heatmap { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; }
 .wi-cell { aspect-ratio: 1; border-radius: 2px; }
+
+@media (max-width: 768px) {
+  .wi-header { font-size: 1rem; min-height: 36px; }
+  .wi-stat { font-size: 0.875rem; }
+  .wi-num { font-size: 1.25rem; }
+  .wi-day-label, .wi-legend, .wi-heat-label { font-size: 0.8125rem; line-height: 1.4; }
+  .wi-day.today .wi-day-label { color: var(--text); }
+}
 
 /* ===== TEMA WARNA — dipilih dari Settings (body.theme-*) =====
    Default tanpa kelas = Neon Galaxy. Warna prioritas/status (coral, kuning,
