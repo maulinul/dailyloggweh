@@ -215,7 +215,7 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 .app-grid {
   --panel-gap: 1rem;
   display: grid;
-  grid-template-columns: 280px 1fr 400px;
+  grid-template-columns: 280px minmax(0, 1fr) 340px;
   gap: var(--panel-gap);
   min-height: 100vh;
   padding: 1.5rem;
@@ -430,7 +430,7 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 }
 
 .calendar-left {
-  flex: 0 1 340px;
+  flex: 3 1 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -543,7 +543,7 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 
 /* Day Detail Panel */
 .day-detail-panel {
-  flex: 1 1 230px;
+  flex: 2 1 0;
   min-width: 0;
   overflow-wrap: anywhere;
   background: var(--surface-2);
@@ -949,10 +949,10 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 
 /* Responsive */
 @media (max-width: 1400px) {
-  .app-grid { grid-template-columns: 260px 1fr 360px; }
+  .app-grid { grid-template-columns: 260px minmax(0, 1fr) 300px; }
 }
 @media (max-width: 1200px) {
-  .app-grid { grid-template-columns: 1fr; height: auto; overflow-y: auto; }
+  .app-grid { grid-template-columns: minmax(0, 1fr); height: auto; overflow-y: auto; }
   .column { min-height: auto; }
   body { overflow: auto; height: auto; }
   .calendar-container { height: auto; min-height: 500px; }
