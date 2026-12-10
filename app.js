@@ -1,5 +1,5 @@
 // State & Config
-const APP_VERSION = '20260721a';
+const APP_VERSION = '20261210a';
 
 // ===== I18N: dukungan dwibahasa (Indonesia / English) =====
 // currentLang menentukan bahasa aktif. t(key, vars) mengambil teks dari kamus,
@@ -24,6 +24,7 @@ const I18N = {
     'opt.medium': '⚡ Medium',
     'opt.low': '🌿 Low',
     'opt.pending': '⏳ Pending',
+    'opt.abandoned': 'Abandoned',
     'opt.ongoing': '🔥 On Going',
     'opt.done': '✅ Selesai',
     'repeat.none': '🔁 Tidak berulang',
@@ -81,6 +82,7 @@ const I18N = {
     'bento.total': 'Total',
     'bento.done': 'Selesai',
     'bento.pending': 'Pending',
+    'bento.abandoned': 'Abandoned',
     'bento.high': '🔥 High+',
     'bento.streak': 'Streak 🔥',
     // Center column
@@ -102,6 +104,7 @@ const I18N = {
     'filter.sheetBtn': '⚙️ Filter & Urutkan',
     'filter.all': 'Semua',
     'filter.pending': 'Pending',
+    'filter.abandoned': 'Abandoned',
     'filter.ongoing': 'On Going',
     'filter.done': 'Selesai',
     'filter.priorityLabel': 'Prioritas:',
@@ -120,6 +123,7 @@ const I18N = {
     'empty.tasksIcon': '📭 Tidak ada tugas',
     'empty.tasks': 'Tidak ada tugas',
     'kanban.pending': '⏳ Pending',
+    'kanban.abandoned': 'Abandoned',
     'kanban.ongoing': '🔥 On Going',
     'kanban.done': '✅ Selesai',
     'kanban.empty': '📭 Kosong',
@@ -165,6 +169,7 @@ const I18N = {
     'title.clearFocus': 'Clear Focus',
     'task.ongoing': '🔥 On Going',
     'task.pending': '⏳ Pending',
+    'task.abandoned': 'Abandoned',
     'tag.overdue': '⏰ Terlambat',
     'tf.allDone': '🎉 Semua tugas penting hari ini beres!',
     'tf.empty': '✨ Belum ada tugas untuk hari ini',
@@ -291,6 +296,7 @@ const I18N = {
     'opt.medium': '⚡ Medium',
     'opt.low': '🌿 Low',
     'opt.pending': '⏳ Pending',
+    'opt.abandoned': 'Abandoned',
     'opt.ongoing': '🔥 On Going',
     'opt.done': '✅ Done',
     'repeat.none': '🔁 No repeat',
@@ -346,6 +352,7 @@ const I18N = {
     'bento.total': 'Total',
     'bento.done': 'Done',
     'bento.pending': 'Pending',
+    'bento.abandoned': 'Abandoned',
     'bento.high': '🔥 High+',
     'bento.streak': 'Streak 🔥',
     'ph.taskInput': 'Write a task… (e.g. Buy milk tomorrow 8am high)',
@@ -365,6 +372,7 @@ const I18N = {
     'filter.sheetBtn': '⚙️ Filter & Sort',
     'filter.all': 'All',
     'filter.pending': 'Pending',
+    'filter.abandoned': 'Abandoned',
     'filter.ongoing': 'On Going',
     'filter.done': 'Done',
     'filter.priorityLabel': 'Priority:',
@@ -383,6 +391,7 @@ const I18N = {
     'empty.tasksIcon': '📭 No tasks',
     'empty.tasks': 'No tasks',
     'kanban.pending': '⏳ Pending',
+    'kanban.abandoned': 'Abandoned',
     'kanban.ongoing': '🔥 On Going',
     'kanban.done': '✅ Done',
     'kanban.empty': '📭 Empty',
@@ -425,6 +434,7 @@ const I18N = {
     'title.clearFocus': 'Clear Focus',
     'task.ongoing': '🔥 On Going',
     'task.pending': '⏳ Pending',
+    'task.abandoned': 'Abandoned',
     'tag.overdue': '⏰ Overdue',
     'tf.allDone': '🎉 All important tasks for today are done!',
     'tf.empty': '✨ No tasks for today yet',
@@ -685,12 +695,32 @@ function setStatNumber(el, to, suffix = '') {
 
 // Transisi status selesai satu pintu — completedAt jadi sumber data Weekly Insight
 function markDone(t, done) {
+  t.abandoned = false;
   if (done) {
     if (!t.done || !t.completedAt) t.completedAt = new Date().toISOString();
     t.done = true; t.ongoing = false;
   } else {
     t.done = false; t.completedAt = null;
   }
+}
+function taskStatus(t) {
+  return t.done ? 'done' : t.abandoned ? 'abandoned' : t.ongoing ? 'ongoing' : 'pending';
+}
+function isActiveTask(t) { return !t.done && !t.abandoned; }
+function markAbandoned(t) {
+  markDone(t, false);
+  t.ongoing = false; t.abandoned = true;
+  stopPomodoro(t.id); t.pomodoro.active = false;
+  if (focusTaskId === t.id) exitFocusMode();
+}
+function toggleAbandoned(id) {
+  const t = tasks.find(x => x.id === id);
+  if (!t || t.done) return;
+  pushUndo({type:'batch-update', ids:[id], oldStates:[{done:t.done, ongoing:t.ongoing, abandoned:!!t.abandoned, completedAt:t.completedAt || null}]});
+  if (t.abandoned) { markDone(t, false); t.ongoing = false; t.notified = false; }
+  else markAbandoned(t);
+  save(); renderCurrentView(); updateStats(); renderCalendar();
+  showToast(t.abandoned ? tr('task.abandoned') : tr('task.pending'), 'info', {label:tr('undo.label'), onClick:undo});
 }
 const CATEGORY_COLORS = {
   'Kerja': { bg: 'rgba(79,172,254,0.15)', color: '#4facfe', border: 'rgba(79,172,254,0.3)' },
@@ -769,7 +799,7 @@ function getEl(id) {
 function cacheElements() {
   const ids = [
     'clock','dateDisplay','progressFill','progressLabel','progressRatio',
-    'bentoProgress','bentoProgressAll','bentoTotal','bentoDone','bentoPending',
+    'bentoProgress','bentoProgressAll','bentoTotal','bentoDone','bentoPending','bentoAbandoned',
     'bentoHigh','streakCount','streakFire','taskInput','descInput','subtaskInput',
     'subtaskChips','priorityCustomSelect','priorityTrigger','priorityTriggerIcon',
     'priorityTriggerText','priorityOptions','dateTimeInput','addBtn','taskSuggestions',
@@ -784,7 +814,7 @@ function cacheElements() {
     'logoutBtn','accountStatus','categoryInput','editCategory',
     'priorityFilterSelect','sortControls','cloudMiniSync',
     'kanbanBoard','listViewBtn','kanbanViewBtn',
-    'kanbanPending','kanbanOngoing','kanbanDone',
+    'kanbanPending','kanbanOngoing','kanbanDone','kanbanAbandoned','kanbanAbandonedCount',
     'kanbanPendingCount','kanbanOngoingCount','kanbanDoneCount',
     'quickTemplates','exportJsonBtn','exportCsvBtn','importJsonBtn','importFileInput',
     'batchBar','batchCount','batchDone','batchDelete','batchCancel','multiSelectBtn',
@@ -889,7 +919,7 @@ function handleLaunchShortcut() {
     } else if (shortcut === '#today') {
       setMobileView('today');
     } else if (shortcut === '#focus') {
-      const nextTask = tasks.find(t => !t.done);
+      const nextTask = tasks.find(isActiveTask);
       if (nextTask) enterFocusMode(nextTask.id);
       else showToast(tr('toast.noTaskToFocus'), 'info');
     }
@@ -1340,7 +1370,7 @@ function renderCalendar(direction) {
 
     let dotsHtml = '';
     dayTasks.slice(0, 5).forEach((t, i) => {
-      const dotClass = t.done ? 'done' : (t.priority || 'medium');
+      const dotClass = t.done ? 'done' : t.abandoned ? 'abandoned' : (t.priority || 'medium');
       dotsHtml += `<div class="task-dot ${dotClass}" style="animation-delay:${i * 0.05}s"></div>`;
     });
     if (dayTasks.length > 5) dotsHtml += `<div class="task-dot" style="background:var(--text-dim)"></div>`;
@@ -1405,16 +1435,16 @@ function showDayDetail(dateStr, dayNum) {
   } else {
     els.dayDetailContent.innerHTML = dayTasks.map((t, i) => `
       <div class="day-task-item ${t.priority} ${t.done ? 'done' : ''}" style="animation-delay:${i * 0.1}s">
-        <input type="checkbox" class="task-check" data-task-id="${escapeHtml(t.id)}" ${t.done ? 'checked' : ''}>
+        <input type="checkbox" class="task-check" data-task-id="${escapeHtml(t.id)}" ${t.done ? 'checked' : ''} ${t.abandoned ? 'disabled' : ''}>
         <div style="flex:1; min-width:0;">
           <div style="font-weight:600; ${t.done ? 'text-decoration:line-through;opacity:0.6' : ''}">${escapeHtml(t.title)}</div>
           <div style="font-size:0.75rem; color:var(--text-dim); margin-top:2px;">
-            ${t.timeHint ? '🕒 ' + escapeHtml(t.timeHint) + ' · ' : ''}
+            ${t.abandoned ? `<span class="abandoned-tag">Abandoned</span>` : ''} ${t.timeHint ? '🕒 ' + escapeHtml(t.timeHint) + ' · ' : ''}
             <span class="priority-tag p-${t.priority}">${getPriorityIcon(t.priority)} ${t.priority === 'super_high' ? 'Super High' : t.priority}</span>
             ${t.category ? `<span class="category-tag" style="margin-left:3px;">📁 ${escapeHtml(t.category)}</span>` : ''}
           </div>
         </div>
-        ${!t.done ? `<button class="action-btn postpone-btn" data-task-id="${escapeHtml(t.id)}" title="${escapeHtml(tr('title.postpone'))}">⏩</button>` : ''}
+        ${isActiveTask(t) ? `<button class="action-btn postpone-btn" data-task-id="${escapeHtml(t.id)}" title="${escapeHtml(tr('title.postpone'))}">⏩</button>` : ''}
       </div>
     `).join('');
     els.dayDetailContent.querySelectorAll('.task-check[data-task-id]').forEach(checkbox => {
@@ -1429,7 +1459,7 @@ function showDayDetail(dateStr, dayNum) {
 
 function toggleTaskFromCalendar(id) {
   const t = tasks.find(x => x.id === id);
-  if (t) {
+  if (t && !t.abandoned) {
     markDone(t, !t.done);
     if (t.done) { spawnRecurring(t); playSound('complete'); vibrate(); checkStreak(); setTimeout(checkAllDoneCelebration, 300); }
     else { t.ongoing = false; }
@@ -1740,6 +1770,7 @@ function addTask() {
     priority: parsed.priority,
     done: parsed.statusDone || false,
     ongoing: (!parsed.statusDone && parsed.statusOngoing) || false,
+    abandoned: false,
     completedAt: parsed.statusDone ? new Date().toISOString() : null,
     createdAt: new Date().toISOString(),
     dateTime: parsed.dateTime || (userSetDateTime && els.dateTimeInput && els.dateTimeInput.value ? new Date(els.dateTimeInput.value).toISOString() : null),
@@ -1779,9 +1810,7 @@ function renderTasks() {
   if (!els.taskList) return;
   const frag = document.createDocumentFragment();
   let filtered = tasks.filter(t => {
-    if (currentFilter === 'pending') return !t.done && !t.ongoing;
-    if (currentFilter === 'done') return t.done;
-    if (currentFilter === 'ongoing') return t.ongoing && !t.done;
+    if (currentFilter !== 'all') return taskStatus(t) === currentFilter;
     return true;
   });
   
@@ -1806,7 +1835,7 @@ function renderTasks() {
         } else if (field === 'priority') {
           diff = (PRIORITY_ORDER[b.priority] || 2) - (PRIORITY_ORDER[a.priority] || 2);
         } else if (field === 'status') {
-          diff = (a.done ? 1 : 0) - (b.done ? 1 : 0);
+          diff = (a.done ? 1 : a.abandoned ? 2 : 0) - (b.done ? 1 : b.abandoned ? 2 : 0);
         }
         if (diff !== 0) return diff;
       }
@@ -1816,7 +1845,7 @@ function renderTasks() {
 
   filtered.forEach((t, index) => {
     const el = document.createElement('div');
-    el.className = `task-item ${t.done ? 'task-done' : ''} ${t.ongoing ? 'ongoing-active' : ''} ${isOverdue(t) ? 'overdue' : ''} ${getGlowClass(t.priority)} ${multiSelectMode && selectedTaskIds.includes(t.id) ? 'selecting' : ''}`;
+    el.className = `task-item ${t.abandoned ? 'task-abandoned' : ''} ${t.done ? 'task-done' : ''} ${t.ongoing ? 'ongoing-active' : ''} ${isOverdue(t) ? 'overdue' : ''} ${getGlowClass(t.priority)} ${multiSelectMode && selectedTaskIds.includes(t.id) ? 'selecting' : ''}`;
     el.draggable = true;
     el.dataset.id = t.id;
     el.style.viewTransitionName = vtName('task', t.id);
@@ -1831,7 +1860,7 @@ function renderTasks() {
     el.innerHTML = `
       ${multiSelectMode ? `<input type="checkbox" class="task-select" ${selectedTaskIds.includes(t.id) ? 'checked' : ''}>` : ''}
       <div class="grip" title="${escapeHtml(tr('title.drag'))}">⋮⋮</div>
-      <input type="checkbox" class="task-check" ${t.done ? 'checked' : ''}>
+      <input type="checkbox" class="task-check" ${t.done ? 'checked' : ''} ${t.abandoned ? 'disabled' : ''}>
       <div class="task-content">
         <div class="task-header">
           <span class="task-title">${escapeHtml(t.title)}</span>
@@ -1846,18 +1875,20 @@ function renderTasks() {
         </div>
         ${t.subtasks.length ? `<ul class="subtasks">${t.subtasks.map((s,i)=>`<li class="subtask ${s.done ? 'done' : ''}"><input type="checkbox" class="subtask-check" ${s.done?'checked':''} data-idx="${i}"><span>${escapeHtml(s.text)}</span></li>`).join('')}</ul>` : ''}
         <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.6rem; flex-wrap:wrap;">
-          <div class="pomodoro-wrap" style="display:${t.pomodoro.active||t.pomodoro.timeLeft<1500?'flex':'none'}; margin-top:0;">
+          <div class="pomodoro-wrap" style="display:${!t.abandoned && (t.pomodoro.active||t.pomodoro.timeLeft<1500)?'flex':'none'}; margin-top:0;">
             <svg class="pomo-circle" viewBox="0 0 36 36"><path class="pomo-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/><path class="pomo-progress" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="100" stroke-dashoffset="${100 - (t.pomodoro.timeLeft/1500)*100}"/></svg>
             <span class="pomo-time">${formatTime(t.pomodoro.timeLeft)}</span>
             <button class="pomo-btn">${t.pomodoro.active ? '⏸' : '▶'}</button>
             ${t.pomodoro.active || t.pomodoro.timeLeft < 1500 ? `<button class="pomo-clear-btn" title="${escapeHtml(tr('title.clearFocus'))}">✕</button>` : ''}
           </div>
-          ${!t.done ? `<button class="status-toggle-btn ${t.ongoing ? 's-ongoing' : 's-pending'}" data-id="${t.id}" title="${escapeHtml(t.ongoing ? tr('title.setPending') : tr('title.setOngoing'))}">${escapeHtml(t.ongoing ? tr('task.ongoing') : tr('task.pending'))}</button>` : ''}
+          ${t.abandoned ? `<span class="abandoned-tag">⛔ Abandoned</span>` : ''}
+          ${isActiveTask(t) ? `<button class="status-toggle-btn ${t.ongoing ? 's-ongoing' : 's-pending'}" data-id="${t.id}" title="${escapeHtml(t.ongoing ? tr('title.setPending') : tr('title.setOngoing'))}">${escapeHtml(t.ongoing ? tr('task.ongoing') : tr('task.pending'))}</button>` : ''}
           <div class="task-actions">
-            <button class="action-btn focus-btn" title="${escapeHtml(tr('title.focusTimer'))}">🎯</button>
+            ${!t.abandoned ? `<button class="action-btn focus-btn" title="${escapeHtml(tr('title.focusTimer'))}">🎯</button>` : ''}
             <button class="action-btn edit-btn" title="${escapeHtml(tr('title.editTask'))}">✏️</button>
             <button class="action-btn subtask-btn" title="${escapeHtml(tr('title.addSubtask'))}">📋</button>
-            ${!t.done ? `<button class="action-btn postpone-btn" title="${escapeHtml(tr('title.postpone'))}">⏩</button>` : ''}
+            ${isActiveTask(t) ? `<button class="action-btn postpone-btn" title="${escapeHtml(tr('title.postpone'))}">⏩</button>` : ''}
+            ${!t.done ? `<button type="button" class="action-btn abandon-btn" title="${t.abandoned ? 'Restore to Pending' : 'Abandoned'}" aria-label="${t.abandoned ? 'Restore to Pending' : 'Abandoned'}">${t.abandoned ? '↩' : '⛔'}</button>` : ''}
             <button class="action-btn delete-btn" title="${escapeHtml(tr('title.delete'))}">🗑️</button>
           </div>
         </div>
@@ -1871,6 +1902,8 @@ function renderTasks() {
     const selectBox = el.querySelector('.task-select');
     if (selectBox) selectBox.addEventListener('change', () => toggleTaskSelection(t.id));
 
+    const abandonBtn = el.querySelector('.abandon-btn');
+    if (abandonBtn) abandonBtn.addEventListener('click', e => { e.stopPropagation(); toggleAbandoned(t.id); });
     const delBtn = el.querySelector('.delete-btn');
     if (delBtn) delBtn.addEventListener('click', function() {
       this.classList.add('poof');
@@ -1963,6 +1996,7 @@ function renderKanban() {
   const fragPending = document.createDocumentFragment();
   const fragOngoing = document.createDocumentFragment();
   const fragDone = document.createDocumentFragment();
+  const fragAbandoned = document.createDocumentFragment();
 
   // Apply filters (search + priority only, status is column-based)
   let filtered = [...tasks];
@@ -1988,7 +2022,7 @@ function renderKanban() {
         } else if (field === 'priority') {
           diff = (PRIORITY_ORDER[b.priority] || 2) - (PRIORITY_ORDER[a.priority] || 2);
         } else if (field === 'status') {
-          diff = (a.done ? 1 : 0) - (b.done ? 1 : 0);
+          diff = (a.done ? 1 : a.abandoned ? 2 : 0) - (b.done ? 1 : b.abandoned ? 2 : 0);
         }
         if (diff !== 0) return diff;
       }
@@ -1996,7 +2030,7 @@ function renderKanban() {
     });
   }
 
-  let pendingCount = 0, ongoingCount = 0, doneCount = 0;
+  let pendingCount = 0, ongoingCount = 0, doneCount = 0, abandonedCount = 0;
 
   filtered.forEach((t, index) => {
     const card = document.createElement('div');
@@ -2020,8 +2054,9 @@ function renderKanban() {
       </div>
       <div class="kanban-card-actions">
         <button class="action-btn edit-btn" title="${escapeHtml(tr('title.editTask'))}">✏️</button>
-        ${!t.done ? `<button class="action-btn postpone-btn" title="${escapeHtml(tr('title.postpone'))}">⏩</button>` : ''}
-        <button class="action-btn delete-btn" title="${escapeHtml(tr('title.delete'))}">🗑️</button>
+        ${isActiveTask(t) ? `<button class="action-btn postpone-btn" title="${escapeHtml(tr('title.postpone'))}">⏩</button>` : ''}
+        ${!t.done ? `<button type="button" class="action-btn abandon-btn" title="${t.abandoned ? 'Restore to Pending' : 'Abandoned'}" aria-label="${t.abandoned ? 'Restore to Pending' : 'Abandoned'}">${t.abandoned ? '↩' : '⛔'}</button>` : ''}
+            <button class="action-btn delete-btn" title="${escapeHtml(tr('title.delete'))}">🗑️</button>
       </div>
     `;
 
@@ -2046,6 +2081,8 @@ function renderKanban() {
     const postponeBtn = card.querySelector('.postpone-btn');
     if (postponeBtn) postponeBtn.addEventListener('click', (e) => { e.stopPropagation(); postponeTask(t.id); });
 
+    const abandonBtn = card.querySelector('.abandon-btn');
+    if (abandonBtn) abandonBtn.addEventListener('click', e => { e.stopPropagation(); toggleAbandoned(t.id); });
     const delBtn = card.querySelector('.delete-btn');
     if (delBtn) delBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -2054,7 +2091,9 @@ function renderKanban() {
     });
 
     // Place in correct column
-    if (t.done) {
+    if (t.abandoned) {
+      fragAbandoned.appendChild(card); abandonedCount++;
+    } else if (t.done) {
       fragDone.appendChild(card);
       doneCount++;
     } else if (t.ongoing) {
@@ -2072,6 +2111,8 @@ function renderKanban() {
   els.kanbanPending.appendChild(fragPending);
   els.kanbanOngoing.appendChild(fragOngoing);
   els.kanbanDone.appendChild(fragDone);
+  els.kanbanAbandoned.replaceChildren(fragAbandoned);
+  els.kanbanAbandonedCount.textContent = abandonedCount;
 
   // Update counts
   if (els.kanbanPendingCount) els.kanbanPendingCount.textContent = pendingCount;
@@ -2083,6 +2124,7 @@ function renderKanban() {
   if (pendingCount === 0) els.kanbanPending.innerHTML = kanbanEmpty;
   if (ongoingCount === 0) els.kanbanOngoing.innerHTML = kanbanEmpty;
   if (doneCount === 0) els.kanbanDone.innerHTML = kanbanEmpty;
+  if (abandonedCount === 0) els.kanbanAbandoned.innerHTML = kanbanEmpty;
 }
 
 function getPriorityBg(p) {
@@ -2126,11 +2168,13 @@ function initKanbanDragDrop() {
       // Update task status based on column
       if (newStatus === 'done') {
         if (!t.done) { markDone(t, true); spawnRecurring(t); playSound('complete'); vibrate(); checkStreak(); }
+      } else if (newStatus === 'abandoned') {
+        if (!t.done && !t.abandoned) markAbandoned(t);
       } else if (newStatus === 'ongoing') {
         if (!t.ongoing || t.done) { markDone(t, false); t.ongoing = true; }
       } else {
         // pending
-        if (t.done || t.ongoing) { markDone(t, false); t.ongoing = false; }
+        if (t.done || t.ongoing || t.abandoned) { markDone(t, false); t.ongoing = false; }
       }
 
       save();
@@ -2152,7 +2196,7 @@ const PRIORITY_ORDER = { super_high: 4, high: 3, medium: 2, low: 1 };
 // terganjal — dan kalau besok diselesaikan, ia dihitung streak di hari itu.
 function postponeTask(id) {
   const t = tasks.find(x => x.id === id);
-  if (!t || t.done) return;
+  if (!t || !isActiveTask(t)) return;
   const now = new Date();
   const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   const prev = t.dateTime ? new Date(t.dateTime) : null;
@@ -2178,7 +2222,7 @@ function postponeTask(id) {
 
 function toggleStatus(id) {
   const t = tasks.find(x => x.id === id);
-  if (!t || t.done) return;
+  if (!t || !isActiveTask(t)) return;
   t.ongoing = !t.ongoing;
   save();
   withViewTransition(renderCurrentView);
@@ -2187,7 +2231,7 @@ function toggleStatus(id) {
 
 function toggleTask(id, checkbox) {
   const t = tasks.find(x => x.id === id);
-  if (!t) return;
+  if (!t || t.abandoned) return;
   markDone(t, checkbox.checked);
   if (t.done) { spawnRecurring(t); playSound('complete'); vibrate(); checkStreak(); setTimeout(checkAllDoneCelebration, 300); }
   else { t.ongoing = false; }
@@ -2246,7 +2290,7 @@ function openEditModal(id) {
   if (els.editCategory) els.editCategory.value = t.category || '';
   els.editPriority.value = t.priority;
   if (els.editRepeat) els.editRepeat.value = t.repeat || 'none';
-  if (els.editStatus) els.editStatus.value = t.done ? 'done' : (t.ongoing ? 'ongoing' : 'pending');
+  if (els.editStatus) { els.editStatus.querySelector('option[value=abandoned]').disabled = t.done; els.editStatus.value = taskStatus(t); }
   if (t.dateTime) {
     const d = new Date(t.dateTime);
     d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
@@ -2289,7 +2333,7 @@ function renderFocusSubtasks() {
 
 function enterFocusMode(id) {
   const t = tasks.find(x => x.id === id);
-  if (!t || !els.focusOverlay) return;
+  if (!t || t.abandoned || !els.focusOverlay) return;
   focusTaskId = id;
   focusTimeLeft = t.pomodoro.timeLeft > 0 ? t.pomodoro.timeLeft : 1500;
   t.pomodoro.timeLeft = focusTimeLeft;
@@ -2397,7 +2441,7 @@ function initMobileNav() {
     if (v === 'focus') {
       // langsung fokus ke tugas paling penting hari ini
       const { top3 } = todayFocusData();
-      const target = top3[0] || tasks.find(t => !t.done);
+      const target = top3[0] || tasks.find(isActiveTask);
       if (target) enterFocusMode(target.id);
       else showToast(tr('toast.noFocusTarget'), 'info');
       return;
@@ -2455,7 +2499,7 @@ function stopAllPomodoros() {
 }
 function togglePomodoro(id) {
   const t = tasks.find(x => x.id === id);
-  if (!t) return;
+  if (!t || t.abandoned) return;
   if (!t.pomodoro.active && t.pomodoro.timeLeft <= 0) t.pomodoro.timeLeft = 1500;
   t.pomodoro.active = !t.pomodoro.active;
 
@@ -2505,12 +2549,15 @@ function clearPomodoro(id) {
 function updateStats() {
   const total = tasks.length;
   const done = tasks.filter(t => t.done).length;
-  const pending = total - done;
-  const high = tasks.filter(t => (t.priority === 'high' || t.priority === 'super_high') && !t.done).length;
-  const pctAll = total ? Math.round((done/total)*100) : 0;
+  const abandoned = tasks.filter(t => t.abandoned).length;
+  const pending = total - done - abandoned;
+  const high = tasks.filter(t => (t.priority === 'high' || t.priority === 'super_high') && isActiveTask(t)).length;
+  const activeTotal = total - abandoned;
+  const pctAll = activeTotal ? Math.round((done/activeTotal)*100) : 0;
 
   const todayStr = new Date().toDateString();
   const todayTasks = tasks.filter(t => {
+    if (t.abandoned) return false;
     if (t.dateTime) return new Date(t.dateTime).toDateString() === todayStr;
     return new Date(t.createdAt).toDateString() === todayStr;
   });
@@ -2526,6 +2573,7 @@ function updateStats() {
   setStatNumber(els.bentoTotal, total);
   setStatNumber(els.bentoDone, done);
   setStatNumber(els.bentoPending, pending);
+  setStatNumber(els.bentoAbandoned, abandoned);
   setStatNumber(els.bentoHigh, high);
 
   let color1, color2;
@@ -2551,7 +2599,7 @@ function weeklyInsightData() {
     days.push({
       label: d.toLocaleDateString(dateLocale(), { weekday: 'short' }),
       doneCount: tasks.filter(t => t.completedAt && new Date(t.completedAt).toDateString() === key).length,
-      pendingCount: tasks.filter(t => !t.done && t.dateTime && new Date(t.dateTime).toDateString() === key).length,
+      pendingCount: tasks.filter(t => isActiveTask(t) && t.dateTime && new Date(t.dateTime).toDateString() === key).length,
       isToday: i === 0
     });
   }
@@ -2615,7 +2663,7 @@ function todayFocusData() {
     if (t.dateTime) return new Date(t.dateTime).toDateString() === todayStr;
     return new Date(t.createdAt).toDateString() === todayStr;
   };
-  const todays = tasks.filter(isToday);
+  const todays = tasks.filter(t => !t.abandoned && isToday(t));
   const overdues = tasks.filter(t => isOverdue(t)); // termasuk terlambat dari hari sebelumnya
   const seen = new Set();
   const candidates = [...overdues, ...todays.filter(t => !t.done)].filter(t => {
@@ -2729,6 +2777,7 @@ function checkStreak() {
   }
 
   const todayTasks = tasks.filter(t => {
+    if (t.abandoned) return false;
     if (t.dateTime) return new Date(t.dateTime).toDateString() === today;
     return new Date(t.createdAt).toDateString() === today;
   });
@@ -2797,7 +2846,7 @@ function exportToCsv() {
   const rows = tasks.map(t => [
     t.id, t.title || '', t.desc || '',
     t.category || '', t.priority || '',
-    t.done ? 'done' : (t.ongoing ? 'ongoing' : 'pending'),
+    taskStatus(t),
     t.dateTime || '', t.createdAt || '',
     (t.subtasks || []).map(s => s.text).join('; ')
   ]);
@@ -2947,7 +2996,8 @@ function normalizeTask(t) {
     category: t && t.category ? String(t.category) : '',
     priority: t && priorities.includes(t.priority) ? t.priority : 'medium',
     done: !!(t && t.done),
-    ongoing: !(t && t.done) && !!(t && t.ongoing),
+    ongoing: !t.done && t.abandoned !== true && !!t.ongoing,
+    abandoned: !t.done && t.abandoned === true,
     completedAt: t && t.done ? normalizeDateValue(t.completedAt) : null,
     createdAt,
     dateTime: normalizeDateValue(t && t.dateTime),
@@ -3010,6 +3060,7 @@ function parseCsvTasks(text) {
       priority: get('priority'),
       done: status === 'done',
       ongoing: status === 'ongoing',
+      abandoned: status === 'abandoned',
       dateTime: get('datetime') || null,
       createdAt: get('createdat') || null,
       subtasks: get('subtasks')
@@ -3083,11 +3134,11 @@ function batchMarkDone() {
   if (selectedTaskIds.length === 0) return;
   pushUndo({ type: 'batch-update', ids: selectedTaskIds.slice(), oldStates: selectedTaskIds.map(id => {
     const t = tasks.find(x => x.id === id);
-    return t ? { done: t.done, ongoing: t.ongoing, completedAt: t.completedAt || null } : {};
+    return t ? { done: t.done, ongoing: t.ongoing, abandoned: !!t.abandoned, completedAt: t.completedAt || null } : {};
   })});
   selectedTaskIds.forEach(id => {
     const t = tasks.find(x => x.id === id);
-    if (t && !t.done) { markDone(t, true); spawnRecurring(t); }
+    if (t && isActiveTask(t)) { markDone(t, true); spawnRecurring(t); }
     else if (t) { t.ongoing = false; }
   });
   save();
@@ -3139,7 +3190,7 @@ function undo() {
   } else if (action.type === 'batch-update' && action.ids && action.oldStates) {
     action.ids.forEach((id, i) => {
       const t = tasks.find(x => x.id === id);
-      if (t && action.oldStates[i]) { t.done = action.oldStates[i].done; t.ongoing = action.oldStates[i].ongoing; t.completedAt = action.oldStates[i].completedAt || null; }
+      if (t && action.oldStates[i]) { t.done = action.oldStates[i].done; t.ongoing = action.oldStates[i].ongoing; t.abandoned = !!action.oldStates[i].abandoned; t.completedAt = action.oldStates[i].completedAt || null; }
     });
     showToast(tr('toast.undoStatus'), 'success');
   } else if (action.type === 'clear') {
@@ -3560,6 +3611,8 @@ function initButtonListeners() {
     if (els.editStatus) {
       const st = els.editStatus.value;
       if (st === 'done') { markDone(t, true); }
+      else if (st === 'abandoned' && !wasDone) { markAbandoned(t); }
+      else if (st === 'abandoned') { markDone(t, true); }
       else if (st === 'ongoing') { markDone(t, false); t.ongoing = true; }
       else { markDone(t, false); t.ongoing = false; }
     }
@@ -3688,6 +3741,7 @@ function launchConfetti() {
 function checkAllDoneCelebration() {
   const todayStr = new Date().toDateString();
   const todayTasks = tasks.filter(t => {
+    if (t.abandoned) return false;
     if (t.dateTime) return new Date(t.dateTime).toDateString() === todayStr;
     return new Date(t.createdAt).toDateString() === todayStr;
   });
@@ -3730,7 +3784,7 @@ function getGlowClass(priority) {
 
 // ===== OVERDUE =====
 function isOverdue(t) {
-  if (t.done || !t.dateTime) return false;
+  if (!isActiveTask(t) || !t.dateTime) return false;
   const due = new Date(t.dateTime).getTime();
   return !isNaN(due) && due < Date.now();
 }
@@ -3752,6 +3806,7 @@ function spawnRecurring(t) {
     id: null,
     done: false,
     ongoing: false,
+    abandoned: false,
     notified: false,
     createdAt: new Date().toISOString(),
     dateTime: nextIso,
@@ -3767,7 +3822,7 @@ function checkReminders() {
   const now = Date.now();
   let changed = false;
   tasks.forEach(t => {
-    if (t.done || t.notified || !t.dateTime) return;
+    if (!isActiveTask(t) || t.notified || !t.dateTime) return;
     const due = new Date(t.dateTime).getTime();
     if (isNaN(due)) return;
     // notifikasi saat jatuh tempo; task yang sudah lama lewat tidak di-spam
