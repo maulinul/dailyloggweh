@@ -1,5 +1,5 @@
 // State & Config
-const APP_VERSION = '20261210b';
+const APP_VERSION = '20261210c';
 
 // ===== I18N: dukungan dwibahasa (Indonesia / English) =====
 // currentLang menentukan bahasa aktif. t(key, vars) mengambil teks dari kamus,
@@ -144,7 +144,10 @@ const I18N = {
     'title.loadCloud': 'Muat dari Cloud',
     'account.logout': '🚪 Keluar',
     'set.editParsing': '⚙️ Edit Kata Kunci Parsing',
-    'set.colorTheme': '🎨 Tema Warna',
+    'set.colorTheme': 'Tema warna',
+    'set.appearance': 'Tampilan',
+    'set.dark': 'Gelap',
+    'set.light': 'Terang',
     'set.storageNote': 'Data tersimpan di LocalStorage',
     'set.restore': 'Pulihkan Snapshot Terakhir',
     'set.clear': 'Hapus Semua Data',
@@ -413,7 +416,10 @@ const I18N = {
     'title.loadCloud': 'Load from Cloud',
     'account.logout': '🚪 Log Out',
     'set.editParsing': '⚙️ Edit Parsing Keywords',
-    'set.colorTheme': '🎨 Color Theme',
+    'set.colorTheme': 'Color theme',
+    'set.appearance': 'Appearance',
+    'set.dark': 'Dark',
+    'set.light': 'Light',
     'set.storageNote': 'Data stored in LocalStorage',
     'set.restore': 'Restore Last Snapshot',
     'set.clear': 'Clear All Data',
@@ -655,8 +661,11 @@ function applyColorTheme(theme) {
   if (meta) meta.setAttribute('content', THEME_META_COLORS[theme]);
   if (els.themeName) els.themeName.textContent = THEME_NAMES[theme];
   if (els.themeSwatches) {
-    els.themeSwatches.querySelectorAll('.theme-swatch').forEach(btn =>
-      btn.classList.toggle('active', btn.dataset.ctheme === theme));
+    els.themeSwatches.querySelectorAll('.theme-swatch').forEach(btn => {
+      const active = btn.dataset.ctheme === theme;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
   }
 }
 
@@ -808,7 +817,7 @@ function cacheElements() {
     'subtaskChips','priorityCustomSelect','priorityTrigger','priorityTriggerIcon',
     'priorityTriggerText','priorityOptions','dateTimeInput','addBtn','taskSuggestions',
     'searchInput','taskList','settingsToggle','settingsPanel','soundToggle','hapticToggle',
-    'themeToggle','themeIcon','themeLabel','reducedMotionToggle','cursorToggle','restoreData','clearData','calendarGrid','calendarTitle',
+    'appearanceOptions','reducedMotionToggle','cursorToggle','restoreData','clearData','calendarGrid','calendarTitle',
     'prevMonth','nextMonth','prevYear','nextYear','backToToday','dayDetailPanel',
     'dayDetailTitle','dayDetailContent','dayDetailClose','focusOverlay','focusTitle',
     'focusTimer','focusPause','focusClear','editModal','editTitle','editDesc',
@@ -3510,22 +3519,10 @@ function initButtonListeners() {
     saveSettings();
   });
 
-  if (els.themeToggle) els.themeToggle.addEventListener('click', () => {
-    settings.dayMode = !settings.dayMode;
-    els.themeToggle.classList.toggle('on');
-    document.body.classList.toggle('day-mode');
-    // sinkron ke <html> — variabel tema di-resolve di level :root
-    document.documentElement.classList.toggle('day-mode', settings.dayMode);
-    if (els.themeIcon) els.themeIcon.classList.add('spin');
-    setTimeout(() => { if(els.themeIcon) els.themeIcon.classList.remove('spin'); }, 500);
-    if (settings.dayMode) {
-      if (els.themeIcon) els.themeIcon.textContent = '☀️';
-      if (els.themeLabel) els.themeLabel.textContent = 'Day Mode';
-    } else {
-      if (els.themeIcon) els.themeIcon.textContent = '🌙';
-      if (els.themeLabel) els.themeLabel.textContent = 'Night Mode';
-    }
-    saveSettings(); 
+  if (els.appearanceOptions) els.appearanceOptions.addEventListener('change', (e) => {
+    settings.dayMode = e.target.value === 'light';
+    applyAppearanceMode();
+    saveSettings();
   });
 
   if (els.cloudAutoSync) els.cloudAutoSync.addEventListener('click', () => {
@@ -4169,11 +4166,21 @@ async function loadFromCloud() {
 }
 
 // Settings
+function applyAppearanceMode() {
+  const light = !!settings.dayMode;
+  document.body.classList.toggle('day-mode', light);
+  document.documentElement.classList.toggle('day-mode', light);
+  if (els.appearanceOptions) {
+    els.appearanceOptions.querySelectorAll('input').forEach(input => {
+      input.checked = input.value === (light ? 'light' : 'dark');
+    });
+  }
+}
+
 function loadSettings() {
-  if (!els.soundToggle || !els.hapticToggle || !els.themeToggle) return;
+  if (!els.soundToggle || !els.hapticToggle) return;
   els.soundToggle.classList.toggle('on', settings.sound);
   els.hapticToggle.classList.toggle('on', settings.haptic);
-  els.themeToggle.classList.toggle('on', settings.dayMode);
   if (els.reducedMotionToggle) els.reducedMotionToggle.classList.toggle('on', isReducedMotion());
   if (els.cursorToggle) els.cursorToggle.classList.toggle('on', !!settings.customCursor);
   if (els.reminderToggle) {
@@ -4186,10 +4193,7 @@ function loadSettings() {
   if (els.langToggle) els.langToggle.classList.toggle('on', currentLang === 'en');
   if (els.langLabel) els.langLabel.textContent = currentLang === 'en' ? 'English' : 'Bahasa Indonesia';
 
-  document.body.classList.toggle('day-mode', !!settings.dayMode);
-  document.documentElement.classList.toggle('day-mode', !!settings.dayMode);
-  if (els.themeIcon) els.themeIcon.textContent = settings.dayMode ? '☀️' : '🌙';
-  if (els.themeLabel) els.themeLabel.textContent = settings.dayMode ? 'Day Mode' : 'Night Mode';
+  applyAppearanceMode();
   document.querySelectorAll('[role="switch"]').forEach(sw =>
     sw.setAttribute('aria-checked', sw.classList.contains('on') ? 'true' : 'false'));
 }
