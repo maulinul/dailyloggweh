@@ -8,12 +8,12 @@
   <meta property="og:title" content="TaskFlow | Daily Tracker">
   <meta property="og:description" content="Daily task tracker premium dengan smart parser, kalender, kanban board, dan cloud sync.">
   <meta property="og:type" content="website">
-  <link rel="manifest" href="./manifest.webmanifest?v=20261210b">
+  <link rel="manifest" href="./manifest.webmanifest?v=20261210c">
   <link rel="preconnect" href="https://fonts.googleapis.com/">
   <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
-  <link rel="icon" href="./icon.svg?v=20261210b" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=20261210b">
+  <link rel="icon" href="./icon.svg?v=20261210c" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css?v=20261210c">
 </head>
 <body>
   <!-- Custom Cursor -->
@@ -441,18 +441,31 @@
       <span class="theme-indicator"><span>🌐</span><span id="langLabel">English</span></span>
       <div class="switch" id="langToggle" role="switch" tabindex="0" aria-checked="false" aria-label="Language / Bahasa"></div>
     </div>
+    <fieldset class="appearance-mode">
+      <legend data-i18n="set.appearance">Tampilan</legend>
+      <div class="appearance-options" id="appearanceOptions">
+        <label>
+          <input type="radio" name="appearanceMode" value="dark" checked>
+          <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 15a8 8 0 0 1-11-11 8.5 8.5 0 1 0 11 11Z"/></svg><span data-i18n="set.dark">Gelap</span></span>
+        </label>
+        <label>
+          <input type="radio" name="appearanceMode" value="light">
+          <span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg><span data-i18n="set.light">Terang</span></span>
+        </label>
+      </div>
+    </fieldset>
     <div class="theme-picker-row">
       <div class="theme-picker-label">
-        <span data-i18n="set.colorTheme">🎨 Tema Warna</span>
+        <span data-i18n="set.colorTheme">Tema warna</span>
         <span class="theme-active-name" id="themeName">Neon Galaxy</span>
       </div>
       <div class="theme-swatches" id="themeSwatches">
-        <button class="theme-swatch active" data-ctheme="galaxy" title="Neon Galaxy" aria-label="Neon Galaxy" style="background:linear-gradient(135deg,#1a1030 30%,#b026ff);">🌌</button>
-        <button class="theme-swatch" data-ctheme="ocean" title="Deep Ocean" aria-label="Deep Ocean" style="background:linear-gradient(135deg,#072435 30%,#14e0c8);">🌊</button>
-        <button class="theme-swatch" data-ctheme="ember" title="Sunset Ember" aria-label="Sunset Ember" style="background:linear-gradient(135deg,#361c0a 30%,#ffb347);">🌅</button>
-        <button class="theme-swatch" data-ctheme="sakura" title="Sakura Night" aria-label="Sakura Night" style="background:linear-gradient(135deg,#331433 30%,#ff7ac6);">🌸</button>
-        <button class="theme-swatch" data-ctheme="matcha" title="Matcha Forest" aria-label="Matcha Forest" style="background:linear-gradient(135deg,#14260f 30%,#7ed957);">🍵</button>
-        <button class="theme-swatch" data-ctheme="slate" title="Slate Minimal" aria-label="Slate Minimal" style="background:linear-gradient(135deg,#1c2733 30%,#58a6ff);">⚡</button>
+        <button type="button" class="theme-swatch active" data-ctheme="galaxy" aria-pressed="true"><span class="theme-swatch-sample" aria-hidden="true" style="background:linear-gradient(135deg,#1a1030 30%,#b026ff);"></span>Neon Galaxy</button>
+        <button type="button" class="theme-swatch" data-ctheme="ocean" aria-pressed="false"><span class="theme-swatch-sample" aria-hidden="true" style="background:linear-gradient(135deg,#072435 30%,#14e0c8);"></span>Deep Ocean</button>
+        <button type="button" class="theme-swatch" data-ctheme="ember" aria-pressed="false"><span class="theme-swatch-sample" aria-hidden="true" style="background:linear-gradient(135deg,#361c0a 30%,#ffb347);"></span>Sunset Ember</button>
+        <button type="button" class="theme-swatch" data-ctheme="sakura" aria-pressed="false"><span class="theme-swatch-sample" aria-hidden="true" style="background:linear-gradient(135deg,#331433 30%,#ff7ac6);"></span>Sakura Night</button>
+        <button type="button" class="theme-swatch" data-ctheme="matcha" aria-pressed="false"><span class="theme-swatch-sample" aria-hidden="true" style="background:linear-gradient(135deg,#14260f 30%,#7ed957);"></span>Matcha Forest</button>
+        <button type="button" class="theme-swatch" data-ctheme="slate" aria-pressed="false"><span class="theme-swatch-sample" aria-hidden="true" style="background:linear-gradient(135deg,#1c2733 30%,#58a6ff);"></span>Slate Minimal</button>
       </div>
     </div>
     <div class="toggle-row"><span data-i18n="set.sound">🔊 Suara</span><div class="switch on" id="soundToggle" role="switch" tabindex="0" aria-checked="true" aria-label="Sound"></div></div>
@@ -460,13 +473,6 @@
     <div class="toggle-row"><span data-i18n="set.reducedMotion">🌀 Reduced Motion</span><div class="switch" id="reducedMotionToggle" role="switch" tabindex="0" aria-checked="false" aria-label="Reduced motion"></div></div>
     <div class="toggle-row"><span data-i18n="set.customCursor">✨ Custom Cursor</span><div class="switch on" id="cursorToggle" role="switch" tabindex="0" aria-checked="true" aria-label="Custom cursor"></div></div>
     <div class="toggle-row"><span data-i18n="set.reminder">🔔 Reminder Notifikasi</span><div class="switch" id="reminderToggle" role="switch" tabindex="0" aria-checked="false" aria-label="Reminder"></div></div>
-    <div class="toggle-row">
-      <span class="theme-indicator">
-        <span class="theme-icon" id="themeIcon">🌙</span>
-        <span id="themeLabel">Night Mode</span>
-      </span>
-      <div class="switch" id="themeToggle" role="switch" tabindex="0" aria-checked="false" aria-label="Theme"></div>
-    </div>
 
     <div class="account-section">
       <div class="account-section-title" data-i18n="account.title">☁️ Akun &amp; Sinkronisasi</div>
@@ -504,7 +510,7 @@
     <button class="btn" style="width:100%; margin-top:0.5rem; background:rgba(255,77,109,0.2); color:var(--neon-coral);" id="clearData" data-i18n="set.clear">Hapus Semua Data</button>
   </div>
 
-  <script src="./app.js?v=20261210b"></script>
+  <script src="./app.js?v=20261210c"></script>
 
   <!-- Bottom Navigation (mobile) -->
   <div class="sheet-backdrop" id="sheetBackdrop"></div>

@@ -916,9 +916,6 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
   display: inline-flex; align-items: center; gap: 0.4rem;
   font-size: 0.8rem; color: var(--text-dim);
 }
-.theme-icon { font-size: 1rem; transition: transform 0.5s; }
-.theme-icon.spin { animation: iconSpin 0.5s; }
-@keyframes iconSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
 /* Edit Modal */
 .modal-overlay {
@@ -1895,31 +1892,26 @@ html.day-mode.theme-slate {
   --ambient-2: rgba(63, 185, 80, 0.07);
 }
 
-/* Pemilih tema di Settings */
-.theme-picker-row { padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
-.theme-picker-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
-.theme-picker-label .theme-active-name { font-size: 0.72rem; color: var(--text-dim); }
-.theme-swatches { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-.theme-swatch {
-  /* appearance none: tanpa ini browser HP memaksakan bentuk tombol
-     bawaannya sendiri (kotak membulat) dan mengabaikan border-radius */
-  appearance: none; -webkit-appearance: none;
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 32px; height: 32px; border-radius: 50%;
-  border: 2px solid rgba(255,255,255,0.18); cursor: pointer; padding: 0;
-  font-size: 15px; line-height: 1;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.6);
-  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
-  opacity: 0.8;
+/* Appearance uses the same surfaces and accent as the selected palette. */
+.appearance-mode { border: 0; min-inline-size: 0; margin: 0.25rem 0 0.35rem; }
+.appearance-mode legend { padding: 0; margin-bottom: 0.4rem; font-size: 0.82rem; font-weight: 600; }
+.appearance-options, .theme-swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
+.appearance-options label { position: relative; min-width: 0; }
+.appearance-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.appearance-options label > span, .theme-swatch {
+  display: flex; align-items: center; gap: 0.35rem; min-height: 44px;
+  border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.5rem;
+  background: var(--surface-3); color: var(--text); font: inherit; font-size: 0.74rem; text-align: left; cursor: pointer;
 }
-.day-mode .theme-swatch { border-color: rgba(0,0,0,0.15); }
-.theme-swatch:hover { transform: scale(1.12); opacity: 1; }
-.theme-swatch.active {
-  border-color: var(--text);
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.4);
-  transform: scale(1.08);
-  opacity: 1;
-}
+.appearance-options svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
+.appearance-options input:checked + span, .theme-swatch.active { border-color: var(--text-dim); background: var(--surface-5); font-weight: 700; }
+.appearance-options input:checked + span::after, .theme-swatch.active::after { content: ""; width: 7px; height: 7px; margin-left: auto; flex: none; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.appearance-options input:focus-visible + span, .theme-swatch:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.appearance-options label:hover > span, .theme-swatch:hover { background: var(--surface-6); }
+.theme-picker-row { padding: 0.5rem 0 0.65rem; margin-bottom: 0.65rem; border-bottom: 1px solid var(--border); }
+.theme-picker-label { display: flex; justify-content: space-between; gap: 0.4rem; align-items: center; margin-bottom: 0.45rem; font-size: 0.8rem; }
+.theme-picker-label .theme-active-name { font-size: 0.72rem; color: var(--text-dim); text-align: right; }
+.theme-swatch-sample { width: 14px; height: 14px; flex: none; border-radius: 50%; border: 1px solid var(--border); }
 
 /* Abandoned is a distinct, reversible terminal status. */
 .abandoned-tag { display:inline-flex; align-items:center; padding:3px 8px; border:1px solid var(--border); border-radius:6px; background:var(--surface-3); color:var(--text); font-size:.72rem; font-weight:600; }
