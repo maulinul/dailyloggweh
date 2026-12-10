@@ -1,5 +1,5 @@
 // State & Config
-const APP_VERSION = '20261210d';
+const APP_VERSION = '20261210e';
 
 // ===== I18N: dukungan dwibahasa (Indonesia / English) =====
 // currentLang menentukan bahasa aktif. t(key, vars) mengambil teks dari kamus,
