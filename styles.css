@@ -5,7 +5,7 @@
   --glass-strong: rgba(255, 255, 255, 0.07);
   --border: rgba(255, 255, 255, 0.1);
   --text: #e6e6ef;
-  --text-dim: #8b8b9e;
+  --text-dim: #b2b3c4;
   --neon-purple: #b026ff;
   --neon-coral: #ff4d6d;
   --neon-silver: #c7d2fe;
@@ -58,7 +58,7 @@ html.day-mode {
   --glass-strong: rgba(255, 255, 255, 0.7);
   --border: rgba(0, 0, 0, 0.12);
   --text: #1a1a2e;
-  --text-dim: #666680;
+  --text-dim: #50516a;
   --shadow: 0 8px 32px rgba(0,0,0,0.12);
   --surface-1: rgba(0,0,0,0.02);
   --surface-2: rgba(0,0,0,0.035);
@@ -513,7 +513,7 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
   0%, 100% { box-shadow: 0 0 0 0 rgba(255,77,109,0.2); }
   50% { box-shadow: 0 0 0 8px rgba(255,77,109,0); }
 }
-.cal-day.other-month { opacity: 0.3; }
+.cal-day.other-month { color: var(--text-dim); cursor: default; }
 .day-number { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.3rem; transition: transform 0.3s; }
 .cal-day:hover .day-number { transform: scale(1.1); }
 .day-tasks-preview {
@@ -726,7 +726,7 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
   display:inline-flex; align-items:center; gap:3px;
 }
 .sort-chip:hover { transform:translateY(-1px); }
-.sort-chip.active { background: var(--neon-blue); border-color: var(--neon-blue); color:white; box-shadow:0 3px 10px rgba(79,172,254,0.3); }
+.sort-chip.active { background: var(--surface-5); border-color: var(--neon-blue); color:var(--text); box-shadow:0 3px 10px rgba(79,172,254,0.3); }
 .filter-row { display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap; margin-bottom:0.4rem; }
 .filter-select {
   background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
@@ -787,7 +787,8 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
   display: flex; align-items: center; justify-content: center;
   position: relative;
 }
-.action-btn:hover { transform: translateY(-2px) scale(1.12); color: white; }
+.action-btn:hover { transform: translateY(-2px) scale(1.12); color: var(--text); }
+.action-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .focus-btn:hover { background: rgba(var(--accent-rgb),0.2); border-color: rgba(var(--accent-rgb),0.4); box-shadow: 0 4px 12px rgba(var(--accent-rgb),0.25); }
 .edit-btn:hover { background: rgba(79,172,254,0.2); border-color: rgba(79,172,254,0.4); box-shadow: 0 4px 12px rgba(79,172,254,0.25); }
 .subtask-btn:hover { background: rgba(255,209,102,0.2); border-color: rgba(255,209,102,0.4); box-shadow: 0 4px 12px rgba(255,209,102,0.2); }
@@ -854,6 +855,7 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 /* Search & Filter */
 .search-bar { position: relative; margin-bottom: 0.8rem; }
 .search-input { width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 0.7rem 1rem 0.7rem 2.2rem; color: var(--text); transition: all 0.3s; }
+.search-input::placeholder, .task-input::placeholder { color: var(--text-dim); opacity: 1; }
 .search-input:focus { outline: none; border-color: var(--neon-purple); }
 .search-icon { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: var(--text-dim); }
 .filters { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1rem; }
@@ -862,7 +864,7 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
   padding: 0.3rem 0.8rem; font-size: 0.75rem; cursor: pointer; transition: all 0.3s;
 }
 .filter-chip:hover { transform: translateY(-2px); }
-.filter-chip.active { background: var(--neon-purple); border-color: var(--neon-purple); color: white; box-shadow: 0 4px 12px rgba(var(--accent-rgb),0.3); }
+.filter-chip.active { background: var(--surface-5); border-color: var(--neon-purple); color: var(--text); box-shadow: 0 4px 12px rgba(var(--accent-rgb),0.3); }
 
 /* Settings Toggle */
 .settings-toggle { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--glass); border: 1px solid var(--border); border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 500; transition: all 0.3s; }
@@ -1924,7 +1926,6 @@ html.day-mode.theme-slate {
 .task-abandoned .task-title { color:var(--text-dim); }
 .task-dot.abandoned { background:var(--text-dim); border:1px solid var(--text); opacity:.65; }
 .abandon-btn:hover { background:var(--surface-4); border-color:var(--text-dim); }
-.abandon-btn:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
 .kanban-column.abandoned { grid-column:1 / -1; min-height:100px; }
 .task-actions { flex-wrap:wrap; }
 @media (hover:none), (pointer:coarse) { .task-actions { opacity:1; transform:none; } .abandon-btn { min-width:44px; min-height:44px; } }
