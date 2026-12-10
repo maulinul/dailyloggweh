@@ -1,5 +1,5 @@
 // State & Config
-const APP_VERSION = '20261210a';
+const APP_VERSION = '20261210b';
 
 // ===== I18N: dukungan dwibahasa (Indonesia / English) =====
 // currentLang menentukan bahasa aktif. t(key, vars) mengambil teks dari kamus,
@@ -120,8 +120,8 @@ const I18N = {
     'batch.delete': '🗑️ Hapus',
     'view.list': '📋 List',
     'view.kanban': '🎯 Kanban',
-    'empty.tasksIcon': '📭 Tidak ada tugas',
-    'empty.tasks': 'Tidak ada tugas',
+    'empty.tasks': 'Belum ada tugas. Tambah tugas pertama untuk mulai.',
+    'empty.noMatches': 'Tidak ada tugas yang cocok. Ubah pencarian atau filter.',
     'kanban.pending': '⏳ Pending',
     'kanban.abandoned': 'Abandoned',
     'kanban.ongoing': '🔥 On Going',
@@ -160,6 +160,8 @@ const I18N = {
     // Task card / actions
     'title.focusTimer': 'Focus Timer',
     'title.editTask': 'Edit Tugas',
+    'title.abandon': 'Tandai sebagai Abandoned',
+    'title.restorePending': 'Kembalikan ke Pending',
     'title.addSubtask': 'Add Subtask',
     'title.postpone': 'Lanjut ke besok',
     'title.delete': 'Hapus',
@@ -388,8 +390,8 @@ const I18N = {
     'batch.delete': '🗑️ Delete',
     'view.list': '📋 List',
     'view.kanban': '🎯 Kanban',
-    'empty.tasksIcon': '📭 No tasks',
-    'empty.tasks': 'No tasks',
+    'empty.tasks': 'No tasks yet. Add your first task to get started.',
+    'empty.noMatches': 'No matching tasks. Change your search or filters.',
     'kanban.pending': '⏳ Pending',
     'kanban.abandoned': 'Abandoned',
     'kanban.ongoing': '🔥 On Going',
@@ -425,6 +427,8 @@ const I18N = {
     'aria.bottomNav': 'Main mobile navigation',
     'title.focusTimer': 'Focus Timer',
     'title.editTask': 'Edit Task',
+    'title.abandon': 'Mark as Abandoned',
+    'title.restorePending': 'Restore to Pending',
     'title.addSubtask': 'Add Subtask',
     'title.postpone': 'Move to tomorrow',
     'title.delete': 'Delete',
@@ -840,7 +844,6 @@ function safeInit() {
     applyLang(settings.lang, { rerender: false });
     applyColorTheme(settings.theme);
     initClock();
-    initInputClock();
     initCursor();
     initCalendar();
     initCustomSelect();
@@ -1027,23 +1030,6 @@ function createTrail(x, y) {
   trail.style.top = (y + (Math.random() - 0.5) * 20) + 'px';
   document.body.appendChild(trail);
   setTimeout(() => { if(trail.parentNode) trail.remove(); }, 800);
-}
-
-// Input Section Real-time Clock
-function initInputClock() {
-  const clockEl = document.getElementById('inputClock');
-  const dateEl = document.getElementById('inputDate');
-  if (!clockEl || !dateEl) return;
-  const update = () => {
-    const now = new Date();
-    const h = String(now.getHours()).padStart(2,'0');
-    const m = String(now.getMinutes()).padStart(2,'0');
-    const s = String(now.getSeconds()).padStart(2,'0');
-    clockEl.textContent = `${h}:${m}:${s}`;
-    dateEl.textContent = now.toLocaleDateString(dateLocale(), { weekday:'long', day:'numeric', month:'long', year:'numeric' });
-  };
-  update();
-  setInterval(update, 1000);
 }
 
 // Clock & Kinetic Typography
@@ -1805,6 +1791,21 @@ function addTask() {
 
 
 
+const taskActionPaths = {
+  focus: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
+  edit: '<path d="M4 20l4-.8L20 7l-3-3L5 16l-1 4zM14.5 6.5l3 3"/>',
+  subtask: '<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2m-6 7h6m-3-3v6"/>',
+  postpone: '<path d="m5 6 7 6-7 6m7-12 7 6-7 6"/>',
+  abandon: '<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
+  restore: '<path d="M9 9H4V4m0 5 4-4a8 8 0 1 1-1 13"/>',
+  delete: '<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>',
+};
+
+function taskActionButton(action, label, className = action) {
+  const name = escapeHtml(tr(label));
+  return `<button type="button" class="action-btn ${className}-btn" title="${name}" aria-label="${name}"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${taskActionPaths[action]}</svg></button>`;
+}
+
 // Render Tasks
 function renderTasks() {
   if (!els.taskList) return;
@@ -1884,12 +1885,12 @@ function renderTasks() {
           ${t.abandoned ? `<span class="abandoned-tag">⛔ Abandoned</span>` : ''}
           ${isActiveTask(t) ? `<button class="status-toggle-btn ${t.ongoing ? 's-ongoing' : 's-pending'}" data-id="${t.id}" title="${escapeHtml(t.ongoing ? tr('title.setPending') : tr('title.setOngoing'))}">${escapeHtml(t.ongoing ? tr('task.ongoing') : tr('task.pending'))}</button>` : ''}
           <div class="task-actions">
-            ${!t.abandoned ? `<button class="action-btn focus-btn" title="${escapeHtml(tr('title.focusTimer'))}">🎯</button>` : ''}
-            <button class="action-btn edit-btn" title="${escapeHtml(tr('title.editTask'))}">✏️</button>
-            <button class="action-btn subtask-btn" title="${escapeHtml(tr('title.addSubtask'))}">📋</button>
-            ${isActiveTask(t) ? `<button class="action-btn postpone-btn" title="${escapeHtml(tr('title.postpone'))}">⏩</button>` : ''}
-            ${!t.done ? `<button type="button" class="action-btn abandon-btn" title="${t.abandoned ? 'Restore to Pending' : 'Abandoned'}" aria-label="${t.abandoned ? 'Restore to Pending' : 'Abandoned'}">${t.abandoned ? '↩' : '⛔'}</button>` : ''}
-            <button class="action-btn delete-btn" title="${escapeHtml(tr('title.delete'))}">🗑️</button>
+            ${!t.abandoned ? taskActionButton('focus', 'title.focusTimer') : ''}
+            ${taskActionButton('edit', 'title.editTask')}
+            ${taskActionButton('subtask', 'title.addSubtask')}
+            ${isActiveTask(t) ? taskActionButton('postpone', 'title.postpone') : ''}
+            ${!t.done ? taskActionButton(t.abandoned ? 'restore' : 'abandon', t.abandoned ? 'title.restorePending' : 'title.abandon', 'abandon') : ''}
+            ${taskActionButton('delete', 'title.delete')}
           </div>
         </div>
       </div>
@@ -1957,7 +1958,9 @@ function renderTasks() {
   els.taskList.innerHTML = '';
   els.taskList.appendChild(frag);
 
-  if (filtered.length === 0) {
+  if (filtered.length === 0 && tasks.length > 0) {
+    els.taskList.innerHTML = '<div class="empty-state" role="status">' + escapeHtml(tr('empty.noMatches')) + '</div>';
+  } else if (filtered.length === 0) {
     els.taskList.innerHTML = '<div class="empty-state"><div class="empty-illustration"><svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="40" stroke="rgba(176,38,255,0.3)" stroke-width="2" stroke-dasharray="6 4"/><circle cx="60" cy="60" r="28" fill="rgba(176,38,255,0.08)" stroke="rgba(176,38,255,0.4)" stroke-width="1.5"/><path d="M48 58L56 66L72 50" stroke="#00f5a0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/><circle cx="60" cy="60" r="4" fill="#b026ff" opacity="0.6"/><circle cx="35" cy="35" r="3" fill="#ff4d6d" opacity="0.5"><animate attributeName="opacity" values="0.5;1;0.5" dur="2s" repeatCount="indefinite"/></circle><circle cx="85" cy="30" r="2" fill="#ffd166" opacity="0.5"><animate attributeName="opacity" values="0.5;1;0.5" dur="2.5s" repeatCount="indefinite"/></circle><circle cx="90" cy="80" r="2.5" fill="#4facfe" opacity="0.5"><animate attributeName="opacity" values="0.5;1;0.5" dur="3s" repeatCount="indefinite"/></circle></svg></div>' + escapeHtml(tr('empty.tasks')) + '</div>';
   }
 }
@@ -2053,10 +2056,10 @@ function renderKanban() {
         ${isOverdue(t) ? `<span class="kanban-card-tag" style="background:rgba(255,77,109,0.2);color:var(--neon-coral);">${escapeHtml(tr('tag.overdue'))}</span>` : ''}
       </div>
       <div class="kanban-card-actions">
-        <button class="action-btn edit-btn" title="${escapeHtml(tr('title.editTask'))}">✏️</button>
-        ${isActiveTask(t) ? `<button class="action-btn postpone-btn" title="${escapeHtml(tr('title.postpone'))}">⏩</button>` : ''}
-        ${!t.done ? `<button type="button" class="action-btn abandon-btn" title="${t.abandoned ? 'Restore to Pending' : 'Abandoned'}" aria-label="${t.abandoned ? 'Restore to Pending' : 'Abandoned'}">${t.abandoned ? '↩' : '⛔'}</button>` : ''}
-            <button class="action-btn delete-btn" title="${escapeHtml(tr('title.delete'))}">🗑️</button>
+        ${taskActionButton('edit', 'title.editTask')}
+        ${isActiveTask(t) ? taskActionButton('postpone', 'title.postpone') : ''}
+        ${!t.done ? taskActionButton(t.abandoned ? 'restore' : 'abandon', t.abandoned ? 'title.restorePending' : 'title.abandon', 'abandon') : ''}
+            ${taskActionButton('delete', 'title.delete')}
       </div>
     `;
 
@@ -2120,7 +2123,7 @@ function renderKanban() {
   if (els.kanbanDoneCount) els.kanbanDoneCount.textContent = doneCount;
 
   // Empty states
-  const kanbanEmpty = '<div class="empty-state" style="padding:1rem;font-size:0.75rem;">' + escapeHtml(tr('kanban.empty')) + '</div>';
+  const kanbanEmpty = '<div class="empty-state" style="padding:1rem;font-size:0.75rem;">' + escapeHtml(tr(tasks.length > 0 && filtered.length === 0 ? 'empty.noMatches' : 'kanban.empty')) + '</div>';
   if (pendingCount === 0) els.kanbanPending.innerHTML = kanbanEmpty;
   if (ongoingCount === 0) els.kanbanOngoing.innerHTML = kanbanEmpty;
   if (doneCount === 0) els.kanbanDone.innerHTML = kanbanEmpty;
