@@ -430,7 +430,8 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 }
 
 .calendar-left {
-  flex: 0 0 340px;
+  flex: 0 1 340px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -460,14 +461,14 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 }
 .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.5rem;
   flex: 1;
   animation: calSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .cal-day-header {
   text-align: center; font-size: 0.75rem; color: var(--text-dim);
-  text-transform: uppercase; letter-spacing: 1px; padding: 0.5rem;
+  text-transform: uppercase; letter-spacing: 1px; padding: 0.5rem 0;
 }
 .cal-day {
   background: var(--surface-1);
@@ -503,7 +504,7 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 }
 .cal-day.today .day-number {
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: white; width: 28px; height: 28px; border-radius: 50%;
+  color: white; width: 28px; max-width: 100%; height: 28px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   font-weight: 700; font-size: 0.85rem;
 }
@@ -542,7 +543,9 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
 
 /* Day Detail Panel */
 .day-detail-panel {
-  flex: 1;
+  flex: 1 1 230px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -1622,7 +1625,7 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
     overflow: visible;
   }
   .calendar-left { flex: 1 1 auto; width: 100%; min-width: 0; overflow: visible; }
-  .calendar-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
+  .calendar-grid { gap: 0.25rem; }
   .calendar-header { gap: 0.35rem; }
   .calendar-nav { gap: 0.2rem; }
   .cal-nav-btn { width: 36px; height: 36px; }
@@ -1633,7 +1636,7 @@ html.no-custom-cursor .cursor-trail { display: none !important; }
   .day-number,
   .cal-day.today .day-number { font-size: 1rem; }
   .cal-day.today .day-number { width: 24px; height: 24px; color: var(--text); background: var(--accent-soft); }
-  .day-detail-panel { width: 100%; min-height: 180px; overflow: visible; }
+  .day-detail-panel { flex-basis: auto; width: 100%; min-height: 180px; overflow: visible; }
 
   .task-actions { opacity: 1; transform: none; }
   .action-btn { width: 38px; height: 38px; }
