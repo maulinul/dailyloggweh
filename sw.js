@@ -1,12 +1,12 @@
 // TaskFlow Pro — Service Worker
 // App shell di-cache saat install; dokumen pakai network-first supaya update
 // cepat terlihat, aset lain cache-first dengan pengisian cache saat runtime.
-const CACHE = 'taskflow-v16';
+const CACHE = 'taskflow-v17';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=20260721a',
-  './app.js?v=20260721a',
+  './styles.css?v=20261210a',
+  './app.js?v=20261210a',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',

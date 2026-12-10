@@ -1918,3 +1918,14 @@ html.day-mode.theme-slate {
   transform: scale(1.08);
   opacity: 1;
 }
+
+/* Abandoned is a distinct, reversible terminal status. */
+.abandoned-tag { display:inline-flex; align-items:center; padding:3px 8px; border:1px solid var(--border); border-radius:6px; background:var(--surface-3); color:var(--text); font-size:.72rem; font-weight:600; }
+.task-abandoned .task-title { color:var(--text-dim); }
+.task-dot.abandoned { background:var(--text-dim); border:1px solid var(--text); opacity:.65; }
+.abandon-btn:hover { background:var(--surface-4); border-color:var(--text-dim); }
+.abandon-btn:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
+.kanban-column.abandoned { grid-column:1 / -1; min-height:100px; }
+.task-actions { flex-wrap:wrap; }
+@media (hover:none), (pointer:coarse) { .task-actions { opacity:1; transform:none; } .abandon-btn { min-width:44px; min-height:44px; } }
+@media (prefers-reduced-motion:reduce) { .abandon-btn, .task-actions { transition:none; } .abandon-btn:hover { transform:none; } }

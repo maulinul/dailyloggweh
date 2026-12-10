@@ -8,12 +8,12 @@
   <meta property="og:title" content="TaskFlow | Daily Tracker">
   <meta property="og:description" content="Daily task tracker premium dengan smart parser, kalender, kanban board, dan cloud sync.">
   <meta property="og:type" content="website">
-  <link rel="manifest" href="./manifest.webmanifest?v=20260721a">
+  <link rel="manifest" href="./manifest.webmanifest?v=20261210a">
   <link rel="preconnect" href="https://fonts.googleapis.com/">
   <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
-  <link rel="icon" href="./icon.svg?v=20260721a" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=20260721a">
+  <link rel="icon" href="./icon.svg?v=20261210a" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css?v=20261210a">
 </head>
 <body>
   <!-- Custom Cursor -->
@@ -65,6 +65,7 @@
           <option value="pending" data-i18n="opt.pending">⏳ Pending</option>
           <option value="ongoing" data-i18n="opt.ongoing">🔥 On Going</option>
           <option value="done" data-i18n="opt.done">✅ Selesai</option>
+          <option value="abandoned" data-i18n="opt.abandoned">⛔ Abandoned</option>
         </select>
       </div>
       <div class="input-row" style="margin-top:0.5rem;">
@@ -218,6 +219,10 @@
           <div class="bento-title" data-i18n="bento.pending">Pending</div>
           <div class="bento-value" id="bentoPending" style="color:var(--neon-yellow)">0</div>
         </div>
+        <div class="bento-card">
+          <div class="bento-title" data-i18n="bento.abandoned">Abandoned</div>
+          <div class="bento-value" id="bentoAbandoned">0</div>
+        </div>
         <div class="bento-card bento-high">
           <div class="bento-title" data-i18n="bento.high">🔥 High+</div>
           <div class="bento-value" id="bentoHigh">0</div>
@@ -361,6 +366,7 @@
             <div class="filter-chip" data-filter="pending" data-i18n="filter.pending">Pending</div>
             <div class="filter-chip" data-filter="ongoing" data-i18n="filter.ongoing">On Going</div>
             <div class="filter-chip" data-filter="done" data-i18n="filter.done">Selesai</div>
+            <div class="filter-chip" data-filter="abandoned" data-i18n="filter.abandoned">Abandoned</div>
           </div>
           <div class="filter-row">
             <span style="font-size:0.72rem;color:var(--text-dim);" data-i18n="filter.priorityLabel">Prioritas:</span>
@@ -420,6 +426,13 @@
             <span class="kanban-column-count" id="kanbanDoneCount">0</span>
           </div>
           <div class="kanban-dropzone" id="kanbanDone"></div>
+        </div>
+        <div class="kanban-column abandoned" data-status="abandoned">
+          <div class="kanban-column-header">
+            <span class="kanban-column-title" data-i18n="kanban.abandoned">⛔ Abandoned</span>
+            <span class="kanban-column-count" id="kanbanAbandonedCount">0</span>
+          </div>
+          <div class="kanban-dropzone" id="kanbanAbandoned"></div>
         </div>
       </div>
     </div>
@@ -495,7 +508,7 @@
     <button class="btn" style="width:100%; margin-top:0.5rem; background:rgba(255,77,109,0.2); color:var(--neon-coral);" id="clearData" data-i18n="set.clear">Hapus Semua Data</button>
   </div>
 
-  <script src="./app.js?v=20260721a"></script>
+  <script src="./app.js?v=20261210a"></script>
 
   <!-- Bottom Navigation (mobile) -->
   <div class="sheet-backdrop" id="sheetBackdrop"></div>
